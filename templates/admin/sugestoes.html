@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Sugestões — BiblioTech{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="page-header">
+    <h1><i class="bi bi-lightbulb me-2"></i>Sugestões de Aquisição</h1>
+    <p>Livros sugeridos pelos professores para compra</p>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      {% if sugestoes %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Título Sugerido</th><th>Autores</th><th>Professor</th><th>Observação</th><th>Data</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for s in sugestoes %}
+            <tr>
+              <td class="fw-semibold">{{ s.titulo }}</td>
+              <td class="text-muted small">{{ s.autores or '—' }}</td>
+              <td>{{ s.professor.nome }}</td>
+              <td class="small text-muted">{{ s.observacao or '—' }}</td>
+              <td class="small text-muted">{{ s.criado_em.strftime('%d/%m/%Y') }}</td>
+              <td>
+                {% if s.avaliado %}
+                  <span class="badge badge-disponivel">Avaliada</span>
+                {% else %}
+                  <span class="badge badge-atrasado">Pendente</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not s.avaliado %}
+                <form method="POST" action="{{ url_for('admin.avaliar_sugestao', id=s.id) }}">
+                  <button type="submit" class="btn btn-sm btn-bt-primary">
+                    <i class="bi bi-check-lg me-1"></i>Marcar Avaliada
+                  </button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-lightbulb" style="font-size:2.5rem"></i>
+        <p class="mt-3">Nenhuma sugestão enviada ainda.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

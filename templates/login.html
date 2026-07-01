@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Login — BiblioTech{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #1a1f2e 0%, #1e3a5f 100%);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-sm-10 col-md-6 col-lg-4">
+
+        <div class="text-center mb-4">
+          <div style="font-size:3.5rem; color: #e8a020;"><i class="bi bi-book-half"></i></div>
+          <h1 style="color:#fff; font-weight:900; letter-spacing:-1px;">Biblio<span style="color:#e8a020;">Tech</span></h1>
+          <p style="color:rgba(255,255,255,.5);">Sistema de Gestão de Biblioteca</p>
+        </div>
+
+        <div class="card">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-4" style="color:var(--bt-navy)"><i class="bi bi-lock-fill me-2" style="color:var(--bt-teal)"></i>Acesso ao Sistema</h5>
+            <form method="POST">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-muted text-uppercase">E-mail</label>
+                <input type="email" name="email" class="form-control form-control-lg" placeholder="seu@email.com" required autofocus>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-semibold small text-muted text-uppercase">Senha</label>
+                <input type="password" name="senha" class="form-control form-control-lg" placeholder="••••••••" required>
+              </div>
+              <button type="submit" class="btn btn-bt-primary w-100 btn-lg fw-bold">
+                <i class="bi bi-arrow-right-circle me-2"></i>Entrar
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <p class="text-center mt-3" style="color:rgba(255,255,255,.4); font-size:.85rem;">
+          Visitante? <a href="{{ url_for('main.index') }}" style="color:rgba(255,255,255,.7)">Consulte o acervo sem login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Meu Painel — BiblioTech{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+      <h1>
+        <i class="bi bi-person-circle me-2"></i>Olá, {{ current_user.nome.split()[0] }}!
+      </h1>
+      <p>
+        <span class="badge badge-{{ current_user.perfil }} me-2">{{ current_user.perfil|title }}</span>
+        {{ current_user.emprestimos_ativos|length }}/{{ current_user.limite_emprestimos }} livros emprestados
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- LIVROS ATUAIS -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header py-3 fw-bold"><i class="bi bi-book me-2 text-muted"></i>Meus Livros Atuais</div>
+        <div class="card-body p-0">
+          {% set ativos = current_user.emprestimos_ativos %}
+          {% if ativos %}
+          <table class="table mb-0">
+            <thead><tr><th>Livro</th><th>Empréstimo</th><th>Devolução</th><th>Situação</th></tr></thead>
+            <tbody>
+              {% for e in ativos %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ e.livro.titulo }}</div>
+                  <div class="small text-muted">{{ e.livro.autores }}</div>
+                </td>
+                <td class="small text-muted">{{ e.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+                <td class="small {% if e.atrasado %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                  {{ e.data_prevista.strftime('%d/%m/%Y') }}
+                </td>
+                <td>
+                  {% if e.atrasado %}
+                    <span class="badge badge-indisponivel"><i class="bi bi-exclamation-triangle me-1"></i>Em atraso!</span>
+                  {% else %}
+                    <span class="badge badge-no-prazo"><i class="bi bi-clock me-1"></i>No prazo</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-book" style="font-size:2rem"></i>
+            <p class="mt-2 mb-0">Você não possui livros emprestados no momento.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div class="card mt-4">
+        <div class="card-header py-3 fw-bold"><i class="bi bi-clock-history me-2 text-muted"></i>Histórico Completo</div>
+        <div class="card-body p-0">
+          {% set historico = current_user.emprestimos | selectattr('data_devolucao') | list %}
+          {% if historico %}
+          <table class="table mb-0">
+            <thead><tr><th>Livro</th><th>Empréstimo</th><th>Devolvido em</th></tr></thead>
+            <tbody>
+              {% for e in historico | sort(attribute='data_emprestimo', reverse=True) %}
+              <tr>
+                <td class="fw-semibold small">{{ e.livro.titulo }}</td>
+                <td class="small text-muted">{{ e.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+                <td class="small"><span class="badge badge-disponivel">{{ e.data_devolucao.strftime('%d/%m/%Y') }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="p-4 text-center text-muted small">Sem histórico de devoluções.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-4">
+      <!-- INFO CARD -->
+      <div class="card mb-3">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-muted"></i>Meu Perfil</h6>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Limite de livros</span>
+            <strong>{{ current_user.limite_emprestimos }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Prazo de empréstimo</span>
+            <strong>{{ current_user.prazo_devolucao }} dias</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted small">Livros em uso</span>
+            <strong>{{ current_user.emprestimos_ativos|length }}/{{ current_user.limite_emprestimos }}</strong>
+          </div>
+          <div class="progress mt-2" style="height:6px">
+            {% set pct = (current_user.emprestimos_ativos|length / current_user.limite_emprestimos * 100)|int %}
+            <div class="progress-bar" style="width:{{ pct }}%; background:var(--bt-teal)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUGESTÃO (só professor) -->
+      {% if current_user.perfil == 'professor' %}
+      <div class="card">
+        <div class="card-header py-3 fw-bold" style="background:var(--bt-teal); color:#fff;">
+          <i class="bi bi-lightbulb me-2"></i>Sugerir Novo Livro
+        </div>
+        <div class="card-body p-4">
+          <p class="small text-muted mb-3">Sugira títulos que gostaria de ver no acervo. O bibliotecário irá avaliar.</p>
+          <form method="POST" action="{{ url_for('user.enviar_sugestao') }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Título do Livro <span class="text-danger">*</span></label>
+              <input type="text" name="titulo" class="form-control form-control-sm" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Autores</label>
+              <input type="text" name="autores" class="form-control form-control-sm">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Observação</label>
+              <textarea name="observacao" class="form-control form-control-sm" rows="2" placeholder="Por que este livro seria útil?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-bt-primary w-100 btn-sm">
+              <i class="bi bi-send me-1"></i>Enviar Sugestão
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Empréstimos — BiblioTech{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="page-header">
+    <h1><i class="bi bi-arrow-left-right me-2"></i>Controle de Empréstimos</h1>
+    <p>Registre saídas e devoluções de livros</p>
+  </div>
+
+  <!-- FORM NOVO EMPRESTIMO -->
+  <div class="card mb-4">
+    <div class="card-header py-3" style="background:var(--bt-teal); color:#fff;">
+      <h6 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Registrar Novo Empréstimo</h6>
+    </div>
+    <div class="card-body p-4">
+      <form method="POST" action="{{ url_for('admin.novo_emprestimo') }}">
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-5">
+            <label class="form-label fw-semibold small text-muted text-uppercase">Usuário</label>
+            <select name="usuario_id" class="form-select" required>
+              <option value="">Selecione o usuário...</option>
+              {% for u in usuarios %}
+                <option value="{{ u.id }}">{{ u.nome }} ({{ u.perfil|title }}) — {{ u.emprestimos_ativos|length }}/{{ u.limite_emprestimos }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-5">
+            <label class="form-label fw-semibold small text-muted text-uppercase">Livro</label>
+            <select name="livro_id" class="form-select" required>
+              <option value="">Selecione o livro...</option>
+              {% for l in livros %}
+                <option value="{{ l.id }}">{{ l.titulo }} ({{ l.qtd_disponivel }} disp.)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-2">
+            <button type="submit" class="btn btn-bt-primary w-100">
+              <i class="bi bi-check-lg me-1"></i>Confirmar
+            </button>
+          </div>
+        </div>
+        <div class="mt-2 small text-muted">
+          <i class="bi bi-info-circle me-1"></i>
+          Alunos: prazo de 7 dias, máx. 3 livros &nbsp;|&nbsp; Professores: prazo de 15 dias, máx. 5 livros
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LISTA EMPRÉSTIMOS -->
+  <div class="card">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 fw-bold">Histórico de Empréstimos</h6>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th><th>Usuário</th><th>Livro</th><th>Empréstimo</th><th>Devolução Prevista</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in emprestimos %}
+            <tr>
+              <td class="text-muted small">{{ e.id }}</td>
+              <td>
+                <div class="fw-semibold">{{ e.usuario.nome }}</div>
+                <div class="small"><span class="badge badge-{{ e.usuario.perfil }}">{{ e.usuario.perfil|title }}</span></div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ e.livro.titulo }}</div>
+                <div class="small text-muted">{{ e.livro.autores }}</div>
+              </td>
+              <td class="text-muted small">{{ e.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+              <td class="small {% if e.atrasado %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                {{ e.data_prevista.strftime('%d/%m/%Y') }}
+              </td>
+              <td>
+                {% if e.data_devolucao %}
+                  <span class="badge badge-disponivel"><i class="bi bi-check-circle me-1"></i>Devolvido {{ e.data_devolucao.strftime('%d/%m/%Y') }}</span>
+                {% elif e.atrasado %}
+                  <span class="badge badge-indisponivel"><i class="bi bi-exclamation-triangle me-1"></i>Atrasado</span>
+                {% else %}
+                  <span class="badge badge-no-prazo"><i class="bi bi-clock me-1"></i>Em andamento</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not e.data_devolucao %}
+                  <form method="POST" action="{{ url_for('admin.devolver', id=e.id) }}" onsubmit="return confirm('Confirmar devolução?')">
+                    <button type="submit" class="btn btn-sm btn-bt-primary">
+                      <i class="bi bi-arrow-return-left me-1"></i>Devolver
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

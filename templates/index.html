@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Acervo — BiblioTech{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-5 mb-4 mb-lg-0">
+        <h1>Acervo da <span>Biblioteca</span></h1>
+        <p>{{ livros|length }} título{{ 's' if livros|length != 1 }} disponíveis para consulta. Faça login para solicitar empréstimos.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="search-box">
+          <form method="GET" action="{{ url_for('main.index') }}">
+            <div class="row g-2">
+              <div class="col-sm-7">
+                <input type="text" name="q" class="form-control form-control-lg" placeholder="Buscar por título…" value="{{ query }}">
+              </div>
+              <div class="col-sm-3">
+                <select name="categoria" class="form-select form-select-lg">
+                  <option value="">Categoria</option>
+                  {% for c in categorias %}
+                    <option value="{{ c }}" {% if c == categoria_sel %}selected{% endif %}>{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-2">
+                <button type="submit" class="btn btn-bt-primary w-100 btn-lg"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
+          </form>
+          {% if query or categoria_sel %}
+            <div class="mt-2">
+              <a href="{{ url_for('main.index') }}" class="text-white-50 small"><i class="bi bi-x-circle me-1"></i>Limpar filtros</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKS GRID -->
+<div class="container py-4">
+  {% if livros %}
+    <div class="row g-3">
+      {% for livro in livros %}
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <a href="{{ url_for('main.detalhe_livro', id=livro.id) }}" class="text-decoration-none">
+          <div class="card book-card h-100">
+            <div class="card-body p-3">
+              <div class="d-flex gap-2 mb-2">
+                <div class="book-cover flex-shrink-0 rounded" style="width:48px; min-height:64px; font-size:1.4rem;">
+                  <i class="bi bi-book"></i>
+                </div>
+                <div class="flex-grow-1 overflow-hidden">
+                  <h6 class="fw-bold mb-1 text-truncate" style="color:var(--bt-ink)" title="{{ livro.titulo }}">{{ livro.titulo }}</h6>
+                  <p class="mb-0 small text-muted text-truncate">{{ livro.autores }}</p>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-auto">
+                <span class="badge" style="background:rgba(13,115,119,.12); color:var(--bt-teal); font-size:.75rem;">{{ livro.categoria }}</span>
+                <span class="badge small {% if livro.disponivel %}badge-disponivel{% else %}badge-indisponivel{% endif %}">
+                  {% if livro.disponivel %}{{ livro.qtd_disponivel }} disp.{% else %}Indisponível{% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-search" style="font-size:3rem; color:var(--bt-muted);"></i>
+      <h5 class="mt-3 text-muted">Nenhum livro encontrado</h5>
+      <a href="{{ url_for('main.index') }}" class="btn btn-bt-primary mt-2">Ver todos os livros</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

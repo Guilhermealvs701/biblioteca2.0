@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}{{ livro.titulo }} — BiblioTech{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Acervo</a></li>
+      <li class="breadcrumb-item active">Detalhes do Livro</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-md-3 text-center">
+      <div class="book-cover rounded-3 mx-auto" style="width:100%; max-width:180px; min-height:220px; font-size:4rem;">
+        <i class="bi bi-book"></i>
+      </div>
+    </div>
+    <div class="col-md-9">
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <h2 class="fw-bold mb-1" style="color:var(--bt-navy)">{{ livro.titulo }}</h2>
+              <p class="text-muted mb-0">{{ livro.autores }}</p>
+            </div>
+            <span class="badge fs-6 {% if livro.disponivel %}badge-disponivel{% else %}badge-indisponivel{% endif %}">
+              <i class="bi bi-{% if livro.disponivel %}check-circle{% else %}x-circle{% endif %} me-1"></i>
+              {% if livro.disponivel %}Disponível{% else %}Indisponível{% endif %}
+            </span>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background:var(--bt-cream)">
+                <div class="small text-muted text-uppercase fw-bold mb-1">Categoria</div>
+                <div class="fw-semibold">{{ livro.categoria }}</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background:var(--bt-cream)">
+                <div class="small text-muted text-uppercase fw-bold mb-1">ISBN</div>
+                <div class="fw-semibold font-monospace">{{ livro.isbn }}</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background:var(--bt-cream)">
+                <div class="small text-muted text-uppercase fw-bold mb-1">Editora</div>
+                <div class="fw-semibold">{{ livro.editora }}</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background:var(--bt-cream)">
+                <div class="small text-muted text-uppercase fw-bold mb-1">Ano de Publicação</div>
+                <div class="fw-semibold">{{ livro.ano }}</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background:var(--bt-cream)">
+                <div class="small text-muted text-uppercase fw-bold mb-1">Exemplares Totais</div>
+                <div class="fw-semibold">{{ livro.qtd_total }}</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3" style="background:var(--bt-cream)">
+                <div class="small text-muted text-uppercase fw-bold mb-1">Disponíveis Agora</div>
+                <div class="fw-semibold" style="color:{% if livro.disponivel %}var(--bt-teal){% else %}var(--bt-red){% endif %}">
+                  {{ livro.qtd_disponivel }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i>Voltar ao Acervo
+            </a>
+            {% if current_user.is_authenticated and current_user.perfil == 'admin' %}
+              <a href="{{ url_for('admin.editar_livro', id=livro.id) }}" class="btn btn-bt-primary">
+                <i class="bi bi-pencil me-1"></i>Editar Livro
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

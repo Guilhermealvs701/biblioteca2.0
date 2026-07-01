@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Livros — BiblioTech{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+      <h1><i class="bi bi-journals me-2"></i>Acervo de Livros</h1>
+      <p>Cadastre, edite e remova livros do sistema</p>
+    </div>
+    <a href="{{ url_for('admin.novo_livro') }}" class="btn btn-bt-primary">
+      <i class="bi bi-plus-lg me-1"></i>Novo Livro
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Título</th><th>Autores</th><th>ISBN</th><th>Categoria</th><th>Ano</th><th>Total</th><th>Disponíveis</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in livros %}
+            <tr>
+              <td class="fw-semibold">
+                <a href="{{ url_for('main.detalhe_livro', id=l.id) }}" class="text-decoration-none" style="color:var(--bt-navy)">{{ l.titulo }}</a>
+              </td>
+              <td class="text-muted small">{{ l.autores }}</td>
+              <td class="font-monospace small text-muted">{{ l.isbn }}</td>
+              <td><span class="badge" style="background:rgba(13,115,119,.12); color:var(--bt-teal)">{{ l.categoria }}</span></td>
+              <td class="text-muted">{{ l.ano }}</td>
+              <td class="text-center">{{ l.qtd_total }}</td>
+              <td class="text-center">
+                <span class="badge {% if l.disponivel %}badge-disponivel{% else %}badge-indisponivel{% endif %}">{{ l.qtd_disponivel }}</span>
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('admin.editar_livro', id=l.id) }}" class="btn btn-sm btn-outline-secondary me-1">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.excluir_livro', id=l.id) }}" class="d-inline"
+                      onsubmit="return confirm('Excluir este livro?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

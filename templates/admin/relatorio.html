@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Relatório — BiblioTech{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="page-header">
+    <h1><i class="bi bi-bar-chart-fill me-2"></i>Relatório Estatístico</h1>
+    <p>Dados consolidados para apoio à decisão</p>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="card stat-card h-100">
+        <div class="card-body p-4">
+          <div class="stat-num">{{ por_categoria|length }}</div>
+          <div class="stat-label">Categorias no Acervo</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card stat-card h-100" style="border-left-color: var(--bt-amber)">
+        <div class="card-body p-4">
+          <div class="stat-num" style="color:var(--bt-amber)">{{ ativos }}</div>
+          <div class="stat-label">Empréstimos Ativos</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card stat-card h-100" style="border-left-color: var(--bt-red)">
+        <div class="card-body p-4">
+          <div class="stat-num" style="color:var(--bt-red)">{{ atrasados|length }}</div>
+          <div class="stat-label">Livros em Atraso</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- LIVROS POR CATEGORIA -->
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header py-3 fw-bold"><i class="bi bi-tag me-2 text-muted"></i>Livros por Categoria</div>
+        <div class="card-body p-0">
+          <table class="table mb-0">
+            <thead><tr><th>Categoria</th><th class="text-center">Títulos</th></tr></thead>
+            <tbody>
+              {% for cat, total in por_categoria %}
+              <tr>
+                <td>
+                  <span class="badge" style="background:rgba(13,115,119,.12); color:var(--bt-teal)">{{ cat }}</span>
+                </td>
+                <td class="text-center fw-bold">{{ total }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATRASOS -->
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header py-3 fw-bold" style="color:var(--bt-red)">
+          <i class="bi bi-exclamation-triangle me-2"></i>Usuários com Atraso
+        </div>
+        <div class="card-body p-0">
+          {% if atrasados %}
+          <table class="table mb-0">
+            <thead><tr><th>Usuário</th><th>Livro</th><th>Deveria ter retornado</th></tr></thead>
+            <tbody>
+              {% for e in atrasados %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ e.usuario.nome }}</div>
+                  <div class="small text-muted">{{ e.usuario.email }}</div>
+                </td>
+                <td class="small">{{ e.livro.titulo }}</td>
+                <td class="text-danger fw-semibold small">{{ e.data_prevista.strftime('%d/%m/%Y') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-check-circle" style="font-size:2rem; color:var(--bt-teal)"></i>
+            <p class="mt-2 mb-0">Nenhum livro em atraso!</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

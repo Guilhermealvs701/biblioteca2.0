@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if livro else 'Novo' }} Livro — BiblioTech{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:680px">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('admin.livros') }}">Livros</a></li>
+      <li class="breadcrumb-item active">{{ 'Editar' if livro else 'Novo' }}</li>
+    </ol>
+  </nav>
+
+  <div class="card">
+    <div class="card-header py-3" style="background:var(--bt-navy); color:#fff;">
+      <h5 class="mb-0"><i class="bi bi-book me-2"></i>{{ 'Editar Livro' if livro else 'Cadastrar Novo Livro' }}</h5>
+    </div>
+    <div class="card-body p-4">
+      <form method="POST">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Título</label>
+            <input type="text" name="titulo" class="form-control" value="{{ livro.titulo if livro else '' }}" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Autores</label>
+            <input type="text" name="autores" class="form-control" value="{{ livro.autores if livro else '' }}" placeholder="Ex: João Silva, Maria Santos" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">ISBN</label>
+            <input type="text" name="isbn" class="form-control font-monospace" value="{{ livro.isbn if livro else '' }}" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">Categoria / Gênero</label>
+            <input type="text" name="categoria" class="form-control" value="{{ livro.categoria if livro else '' }}" required>
+          </div>
+          <div class="col-sm-8">
+            <label class="form-label fw-semibold">Editora</label>
+            <input type="text" name="editora" class="form-control" value="{{ livro.editora if livro else '' }}" required>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold">Ano</label>
+            <input type="number" name="ano" class="form-control" value="{{ livro.ano if livro else '' }}" min="1000" max="2099" required>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold">Qtd. Exemplares</label>
+            <input type="number" name="qtd_total" class="form-control" value="{{ livro.qtd_total if livro else '1' }}" min="0" required>
+            {% if livro %}
+              <div class="form-text">Disponíveis atualmente: <strong>{{ livro.qtd_disponivel }}</strong></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-bt-primary px-4">
+            <i class="bi bi-check-lg me-1"></i>Salvar
+          </button>
+          <a href="{{ url_for('admin.livros') }}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BiblioTech{% endblock %}</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bt-ink:    #1a1f2e;
+      --bt-navy:   #1e3a5f;
+      --bt-teal:   #0d7377;
+      --bt-amber:  #e8a020;
+      --bt-cream:  #f7f4ef;
+      --bt-muted:  #6b7280;
+      --bt-red:    #c0392b;
+    }
+    body { background: var(--bt-cream); color: var(--bt-ink); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* NAV */
+    .navbar { background: var(--bt-navy) !important; border-bottom: 3px solid var(--bt-teal); }
+    .navbar-brand { font-weight: 800; font-size: 1.4rem; color: #fff !important; letter-spacing: -0.5px; }
+    .navbar-brand span { color: var(--bt-amber); }
+    .nav-link { color: rgba(255,255,255,.8) !important; font-weight: 500; }
+    .nav-link:hover, .nav-link.active { color: #fff !important; }
+    .navbar-text { color: rgba(255,255,255,.6) !important; font-size: .85rem; }
+
+    /* SIDEBAR ADMIN */
+    .sidebar { background: var(--bt-navy); min-height: calc(100vh - 60px); padding-top: 1.5rem; }
+    .sidebar .nav-link { color: rgba(255,255,255,.7) !important; padding: .6rem 1.2rem; border-radius: 6px; margin: 2px 8px; font-size: .9rem; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { background: var(--bt-teal); color: #fff !important; }
+    .sidebar .nav-link i { width: 20px; }
+    .sidebar-label { color: rgba(255,255,255,.35); font-size: .7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: .8rem 1.4rem .2rem; }
+
+    /* CARDS */
+    .card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+    .card-header { border-radius: 12px 12px 0 0 !important; font-weight: 700; }
+
+    /* STAT CARDS */
+    .stat-card { border-left: 4px solid var(--bt-teal); }
+    .stat-card .stat-num { font-size: 2rem; font-weight: 800; color: var(--bt-navy); }
+    .stat-card .stat-label { color: var(--bt-muted); font-size: .85rem; }
+
+    /* BADGE PERFIL */
+    .badge-admin    { background: var(--bt-navy); color: #fff; }
+    .badge-professor { background: var(--bt-teal); color: #fff; }
+    .badge-aluno    { background: var(--bt-amber); color: var(--bt-ink); }
+
+    /* BOOK CARD */
+    .book-card { transition: transform .15s, box-shadow .15s; }
+    .book-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+    .book-spine { width: 4px; background: var(--bt-teal); border-radius: 4px 0 0 4px; }
+    .book-cover { background: linear-gradient(135deg, var(--bt-navy) 0%, var(--bt-teal) 100%); color: #fff; min-height: 120px; border-radius: 8px 0 0 8px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+
+    /* STATUS BADGES */
+    .badge-disponivel { background: #d1fae5; color: #065f46; }
+    .badge-indisponivel { background: #fee2e2; color: #991b1b; }
+    .badge-atrasado { background: #fef3c7; color: #92400e; }
+    .badge-no-prazo { background: #d1fae5; color: #065f46; }
+
+    /* PAGE HEADER */
+    .page-header { background: var(--bt-navy); color: #fff; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; margin: 0; }
+    .page-header p { margin: 0; color: rgba(255,255,255,.6); font-size: .9rem; }
+
+    /* HERO */
+    .hero { background: linear-gradient(135deg, var(--bt-navy) 0%, #0a2540 100%); color: #fff; padding: 4rem 0 3rem; }
+    .hero h1 { font-size: 2.8rem; font-weight: 900; letter-spacing: -1px; }
+    .hero h1 span { color: var(--bt-amber); }
+    .hero p { color: rgba(255,255,255,.7); font-size: 1.1rem; }
+    .search-box { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 10px; padding: 1.5rem; backdrop-filter: blur(4px); }
+    .search-box input, .search-box select { border: none; background: rgba(255,255,255,.9); }
+
+    /* TABLE */
+    .table th { background: var(--bt-cream); font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; color: var(--bt-muted); font-weight: 700; }
+    .table td { vertical-align: middle; }
+
+    /* BTN */
+    .btn-bt-primary { background: var(--bt-teal); border-color: var(--bt-teal); color: #fff; font-weight: 600; }
+    .btn-bt-primary:hover { background: #0a5c60; border-color: #0a5c60; color: #fff; }
+    .btn-bt-navy { background: var(--bt-navy); border-color: var(--bt-navy); color: #fff; font-weight: 600; }
+    .btn-bt-navy:hover { background: #162d4a; border-color: #162d4a; color: #fff; }
+
+    /* ALERTS */
+    .toast-container { position: fixed; top: 70px; right: 16px; z-index: 9999; }
+
+    /* FOOTER */
+    footer { background: var(--bt-navy); color: rgba(255,255,255,.5); text-align: center; padding: 1rem; font-size: .8rem; margin-top: 4rem; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand" href="{{ url_for('main.index') }}">
+      <i class="bi bi-book-half me-2"></i>Biblio<span>Tech</span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}"><i class="bi bi-search me-1"></i>Acervo</a></li>
+        {% if current_user.is_authenticated %}
+          {% if current_user.perfil == 'admin' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.emprestimos') }}"><i class="bi bi-arrow-left-right me-1"></i>Empréstimos</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.usuarios') }}"><i class="bi bi-people me-1"></i>Usuários</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.livros') }}"><i class="bi bi-journals me-1"></i>Livros</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.relatorio') }}"><i class="bi bi-bar-chart me-1"></i>Relatório</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.sugestoes') }}"><i class="bi bi-lightbulb me-1"></i>Sugestões</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('user.painel') }}"><i class="bi bi-person-circle me-1"></i>Meu Painel</a></li>
+          {% endif %}
+          <li class="nav-item">
+            <span class="navbar-text me-2">Olá, {{ current_user.nome.split()[0] }}
+              <span class="badge ms-1
+                {% if current_user.perfil == 'admin' %}badge-admin
+                {% elif current_user.perfil == 'professor' %}badge-professor
+                {% else %}badge-aluno{% endif %}">
+                {{ current_user.perfil|title }}
+              </span>
+            </span>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-1"></i>Sair</a>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="btn btn-sm btn-bt-primary" href="{{ url_for('auth.login') }}"><i class="bi bi-lock me-1"></i>Entrar</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ALERTS -->
+<div class="toast-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="toast show align-items-center text-bg-{{ cat if cat != 'error' else 'danger' }} border-0 mb-2" role="alert">
+        <div class="d-flex">
+          <div class="toast-body">{{ msg }}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+{% block content %}{% endblock %}
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Auto-dismiss toasts
+  document.querySelectorAll('.toast').forEach(t => {
+    setTimeout(() => { t.classList.remove('show'); }, 4000);
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
